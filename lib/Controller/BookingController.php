@@ -19,7 +19,7 @@ final class BookingController extends OCSController {
     public function bind(int $tableId, string $calendarUri, int $revision): DataResponse {
         $headers = ['Cache-Control'=>'private, no-store'];
         $owner = $this->session->getUser()?->getUID();
-        if ($revision < 1 || !$owner || $tableId < 1 || $calendarUri === '' || strlen($calendarUri)>255 || str_contains($calendarUri,'/'))
+        if ($revision < 1 || !$owner || $tableId < 0 || $calendarUri === '' || strlen($calendarUri)>255 || str_contains($calendarUri,'/'))
             return new DataResponse([], 403, $headers);
         $result = $this->grants->bind($owner, $tableId, $calendarUri, $revision);
         return new DataResponse($result ?? [], $result ? 200 : 403, $headers);

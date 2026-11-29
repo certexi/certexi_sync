@@ -28,7 +28,12 @@ final class BookingGrant {
 
     public function calendar(string $owner, int $tableId, string $uri): ?int {
         if (!$this->users->get($owner)?->isEnabled() || $uri === BirthdayService::BIRTHDAY_CALENDAR_URI) return null;
-        if (!$this->permissions->canManageTableById($tableId, $owner)) return null;
+        // A personal grant can only target the dedicated collection in this owner's own principal.
+        if ($tableId === 0) {
+            if (!preg_match('/^certexi-personal-[a-f0-9]{24}$/D', $uri)) return null;
+        } elseif ($tableId < 0 || !$this->permissions->canManageTableById($tableId, $owner)) {
+            return null;
+        }
         $cal = $this->dav->getCalendarByUri('principals/users/'.$owner, $uri);
         if (!$cal || !empty($cal['{http://nextcloud.org/ns}deleted-at']) ||
             !empty($cal['{http://owncloud.org/ns}read-only'])) return null;
